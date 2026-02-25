@@ -1,4 +1,4 @@
-package edu.sharif.sqrlab.more_coverage.models
+package edu.sharif.sqrlab.more_coverage.graph.models
 
 import com.intellij.psi.PsiElement
 
@@ -55,11 +55,6 @@ class ControlFlowGraph {
     fun addEdge(from: CFGNode, to: CFGNode) {
         edges.add(CFGEdge(from, to))
     }
-
-    /**
-     * Returns a list of all edfes.
-     */
-    fun ControlFlowGraph.getEdges(): Set<CFGEdge> = edges
 
     /**
      * Returns a list of nodes that are directly reachable from the given node.

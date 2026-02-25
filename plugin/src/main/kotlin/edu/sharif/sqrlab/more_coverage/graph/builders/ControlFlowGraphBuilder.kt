@@ -1,10 +1,10 @@
-package edu.sharif.sqrlab.more_coverage.builders
+package edu.sharif.sqrlab.more_coverage.graph.builders
 
 import com.intellij.psi.PsiElement
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.jetbrains.python.psi.*
-import edu.sharif.sqrlab.more_coverage.models.CFGNode
-import edu.sharif.sqrlab.more_coverage.models.ControlFlowGraph
+import edu.sharif.sqrlab.more_coverage.graph.models.CFGNode
+import edu.sharif.sqrlab.more_coverage.graph.models.ControlFlowGraph
 
 /**
  * Returns the 1-based line number of this PsiElement in the file, or null if unavailable.
@@ -427,7 +427,6 @@ object ControlFlowGraphBuilder {
     }
 
 
-
     /**
      * Connects a sequence of statements (block) into the CFG.
      * Consecutive linear statements are buffered and merged into single nodes.
@@ -455,6 +454,7 @@ object ControlFlowGraphBuilder {
                     }
                     prev = connectStatement(graph, stmt, prev, null)
                 }
+
                 else -> linearBuffer.add(stmt) // buffer linear statements
             }
         }

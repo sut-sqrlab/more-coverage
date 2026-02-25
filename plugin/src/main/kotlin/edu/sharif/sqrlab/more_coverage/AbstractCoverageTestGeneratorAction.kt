@@ -1,11 +1,13 @@
 package edu.sharif.sqrlab.more_coverage
 
 import com.intellij.codeInsight.intention.PsiElementBaseIntentionAction
+import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.findOrCreateFile
 import com.intellij.openapi.vfs.writeText
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.jetbrains.python.psi.impl.PyFunctionImpl
 import edu.sharif.sqrlab.more_coverage.models.TestCase
@@ -21,9 +23,11 @@ abstract class AbstractCoverageTestGeneratorAction : PsiElementBaseIntentionActi
     }
 
     override fun invoke(project: Project, editor: Editor?, element: PsiElement) {
-        val file = element.containingFile.virtualFile
+        // In intention preview the file may be a synthetic copy without a VirtualFile.
+        val vFile = element.containingFile?.virtualFile ?: return
+        val parentDir = vFile.parent ?: return
         val function = PsiTreeUtil.getParentOfType(element, PyFunctionImpl::class.java, false) ?: return
-        val testFile = file.parent.findOrCreateFile("test_${element.containingFile.name}")
+        val testFile = parentDir.findOrCreateFile("test_${element.containingFile.name}")
 
         val sb = StringBuilder()
 
@@ -36,7 +40,7 @@ abstract class AbstractCoverageTestGeneratorAction : PsiElementBaseIntentionActi
         sb.appendLine()
 
         // --- Decorator definition ---
-        sb.appendLine("def with_coverage(expected_lines, filename=\"${file.name}\"):")
+        sb.appendLine("def with_coverage(expected_lines, filename=\"${vFile.name}\"):")
         sb.appendLine("    def decorator(func):")
         sb.appendLine("        @functools.wraps(func)")
         sb.appendLine("        def wrapper(*args, **kwargs):")
@@ -54,8 +58,13 @@ abstract class AbstractCoverageTestGeneratorAction : PsiElementBaseIntentionActi
         sb.appendLine()
         sb.appendLine()
 
+        // --- Logic coverage preamble (if applicable) ---
+        if (this is LogicCoverageAction) {
+            sb.append(this.generateLogicCoveragePreamble(function))
+        }
+
         // --- Test class declaration ---
-        val className = "Test_" + (function.name?.replaceFirstChar { it.uppercase() } ?: "Unknown")
+        val className = "Test" + snakeToPascal(function.name ?: "unknown") + "Function"
         sb.appendLine("class $className(unittest.TestCase):")
         sb.appendLine()
 
@@ -89,6 +98,28 @@ abstract class AbstractCoverageTestGeneratorAction : PsiElementBaseIntentionActi
         testFile.writeText(sb.toString())
     }
 
+    /**
+     * Coverage intentions generate external test files and don't have an in‑editor preview.
+     * Returning EMPTY prevents the platform from invoking [invoke] on a background copy
+     * of the file during preview, which can lack a VirtualFile and cause NPEs.
+     */
+    override fun generatePreview(project: Project, editor: Editor, file: PsiFile): IntentionPreviewInfo {
+        return IntentionPreviewInfo.EMPTY
+    }
+
     abstract val name: String
     abstract fun generate(function: PyFunctionImpl): Iterable<TestCase>
+}
+
+/**
+ * Converts snake_case function name to PascalCase for test class name (e.g. simple_if -> SimpleIf).
+ */
+private fun snakeToPascal(name: String): String =
+    name.split('_').joinToString("") { it.replaceFirstChar { c -> c.uppercase() } }
+
+/**
+ * Marker interface for logic coverage actions that need preamble code.
+ */
+interface LogicCoverageAction {
+    fun generateLogicCoveragePreamble(function: PyFunctionImpl): String
 }
