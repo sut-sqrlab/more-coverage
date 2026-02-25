@@ -1,9 +1,9 @@
-package edu.sharif.sqrlab.more_coverage.coverages
+package edu.sharif.sqrlab.more_coverage.coverages.graph
 
 import com.jetbrains.python.psi.impl.PyFunctionImpl
 import edu.sharif.sqrlab.more_coverage.AbstractCoverageTestGeneratorAction
-import edu.sharif.sqrlab.more_coverage.builders.ControlFlowGraphBuilder
-import edu.sharif.sqrlab.more_coverage.models.CFGNode
+import edu.sharif.sqrlab.more_coverage.graph.builders.ControlFlowGraphBuilder
+import edu.sharif.sqrlab.more_coverage.graph.models.CFGNode
 import edu.sharif.sqrlab.more_coverage.models.TestCase
 
 /**
@@ -23,7 +23,7 @@ import edu.sharif.sqrlab.more_coverage.models.TestCase
  */
 class PrimePathCoverage : AbstractCoverageTestGeneratorAction() {
 
-    override val name: String = "PrimePathCoverage"
+    override val name: String = "Prime Path Coverage"
 
     override fun generate(function: PyFunctionImpl): Iterable<TestCase> {
         val testCases = mutableListOf<TestCase>()

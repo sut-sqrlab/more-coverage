@@ -1,9 +1,9 @@
-package edu.sharif.sqrlab.more_coverage.coverages
+package edu.sharif.sqrlab.more_coverage.coverages.graph
 
 import com.jetbrains.python.psi.impl.PyFunctionImpl
 import edu.sharif.sqrlab.more_coverage.AbstractCoverageTestGeneratorAction
-import edu.sharif.sqrlab.more_coverage.builders.ControlFlowGraphBuilder
-import edu.sharif.sqrlab.more_coverage.models.CFGNode
+import edu.sharif.sqrlab.more_coverage.graph.builders.ControlFlowGraphBuilder
+import edu.sharif.sqrlab.more_coverage.graph.models.CFGNode
 import edu.sharif.sqrlab.more_coverage.models.TestCase
 
 /**
@@ -13,7 +13,7 @@ import edu.sharif.sqrlab.more_coverage.models.TestCase
  */
 class EdgeCoverage : AbstractCoverageTestGeneratorAction() {
 
-    override val name: String = "EdgeCoverage"
+    override val name: String = "Edge Coverage"
 
     /**
      * Generates a minimal set of test cases covering all edges

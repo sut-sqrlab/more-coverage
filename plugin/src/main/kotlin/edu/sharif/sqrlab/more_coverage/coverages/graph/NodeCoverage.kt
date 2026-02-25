@@ -1,19 +1,14 @@
-package edu.sharif.sqrlab.more_coverage.coverages
+package edu.sharif.sqrlab.more_coverage.coverages.graph
 
 import com.jetbrains.python.psi.impl.PyFunctionImpl
 import edu.sharif.sqrlab.more_coverage.AbstractCoverageTestGeneratorAction
-import edu.sharif.sqrlab.more_coverage.builders.ControlFlowGraphBuilder
-import edu.sharif.sqrlab.more_coverage.models.CFGNode
+import edu.sharif.sqrlab.more_coverage.graph.builders.ControlFlowGraphBuilder
+import edu.sharif.sqrlab.more_coverage.graph.models.CFGNode
 import edu.sharif.sqrlab.more_coverage.models.TestCase
 
-/**
- * EdgePairCoverage generates test cases that cover all edge-pairs
- * (paths of length 2) in the CFG of a Python function.
- * Handles loops by including back edges once.
- */
-class EdgePairCoverage : AbstractCoverageTestGeneratorAction() {
+class NodeCoverage : AbstractCoverageTestGeneratorAction() {
 
-    override val name: String = "EdgePairCoverage"
+    override val name: String = "Node Coverage"
 
     override fun generate(function: PyFunctionImpl): Iterable<TestCase> {
         val testCases = mutableListOf<TestCase>()
@@ -21,14 +16,13 @@ class EdgePairCoverage : AbstractCoverageTestGeneratorAction() {
         // Step 0: Build the CFG
         val cfg = ControlFlowGraphBuilder.build(function)
 
-        // Step 1: Collect all edge-pairs (n1 -> n2 -> n3)
-        val allPairs = cfg.edges.flatMap { first ->
-            cfg.edges.filter { it.from == first.to }.map { second ->
-                Triple(first.from, first.to, second.to)
-            }
-        }.toMutableSet()
+        // Step 1: Prepare debug strings
+        val nodesStr = cfg.nodes.joinToString(", ") {
+            "${it.id}:${it.label.replace("\n", " ")} [lines: ${it.lineNumbers.joinToString(", ")}]"
+        }
+        val edgesStr = cfg.edges.joinToString(", ") { "${it.from.id}->${it.to.id}" }
 
-        // Step 2: BFS to generate paths (allowing back edges once)
+        // Step 2: BFS to collect all paths from sources to sinks
         val sources = cfg.nodes.filter { node -> cfg.edges.none { it.to == node } }
         val allPaths = mutableListOf<List<CFGNode>>()
         val queue = ArrayDeque<List<CFGNode>>()
@@ -40,7 +34,7 @@ class EdgePairCoverage : AbstractCoverageTestGeneratorAction() {
             val successors = cfg.edges.filter { it.from == lastNode }.map { it.to }
 
             if (successors.isEmpty()) {
-                allPaths.add(path)
+                allPaths.add(path) // Sink reached
             } else {
                 for (succ in successors) {
                     if (succ !in path || isLoopEdge(cfg, lastNode, succ)) {
@@ -50,39 +44,30 @@ class EdgePairCoverage : AbstractCoverageTestGeneratorAction() {
             }
         }
 
-        // Step 3: Greedy selection of minimal paths covering all edge-pairs
-        val pairsToCover = allPairs.toMutableSet()
+        // Step 3: Greedy selection of minimal paths covering all nodes
+        val nodesToCover = cfg.nodes.toMutableSet()
         val selectedPaths = mutableListOf<List<CFGNode>>()
 
-        while (pairsToCover.isNotEmpty()) {
+        while (nodesToCover.isNotEmpty()) {
             val bestPath = allPaths.maxByOrNull { path ->
-                (0 until path.size - 2).count { i ->
-                    Triple(path[i], path[i + 1], path[i + 2]) in pairsToCover
-                }
+                path.count { it in nodesToCover }
             } ?: break
 
-            val coveredPairs = (0 until bestPath.size - 2).map { i ->
-                Triple(bestPath[i], bestPath[i + 1], bestPath[i + 2])
-            }.filter { it in pairsToCover }.toSet()
-
-            pairsToCover.removeAll(coveredPairs)
             selectedPaths.add(bestPath)
+            nodesToCover.removeAll(bestPath)
             allPaths.remove(bestPath)
         }
 
         // Step 4: Generate TestCase objects for selected paths
         for ((index, path) in selectedPaths.withIndex()) {
-            val coveredLines = path.flatMap { it.lineNumbers }.toSet()
             val pathDesc = path.joinToString(" -> ") {
                 "${it.id}:${it.label.replace("\n", " ")} [lines: ${it.lineNumbers.joinToString(", ")}]"
             }
-            val pairList = (0 until path.size - 2).map { i ->
-                "${path[i].id}->${path[i + 1].id}->${path[i + 2].id}"
-            }
+
+            val coveredLines = path.flatMap { it.lineNumbers }.toSet()
 
             val comment = """
-                # Edge-Pair Path $index: $pathDesc
-                # Expected edge-pairs: ${pairList.joinToString(", ")}
+                # Path $index: $pathDesc
                 # Expected lines: ${coveredLines.joinToString(", ")}
             """.trimIndent().prependIndent("    ")
 
@@ -92,7 +77,7 @@ class EdgePairCoverage : AbstractCoverageTestGeneratorAction() {
 
             testCases.add(
                 TestCase(
-                    name = "${function.name ?: "func"}_edgepair_$index",
+                    name = "${function.name ?: "func"}_node_$index",
                     description = comment,
                     expectedLines = coveredLines,
                     body = body
@@ -103,12 +88,8 @@ class EdgePairCoverage : AbstractCoverageTestGeneratorAction() {
         return testCases
     }
 
-    /**
-     * Determines if an edge is a back edge forming a loop.
-     * Used to allow traversing back edges once for edge-pair coverage.
-     */
     private fun isLoopEdge(
-        cfg: edu.sharif.sqrlab.more_coverage.models.ControlFlowGraph,
+        cfg: edu.sharif.sqrlab.more_coverage.graph.models.ControlFlowGraph,
         from: CFGNode,
         to: CFGNode
     ): Boolean {

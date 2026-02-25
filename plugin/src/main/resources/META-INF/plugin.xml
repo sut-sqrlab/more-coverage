@@ -5,7 +5,7 @@
 
     <!-- Public plugin name should be written in Title Case.
          Guidelines: https://plugins.jetbrains.com/docs/marketplace/plugin-overview-page.html#plugin-name -->
-    <name>More_coverage</name>
+    <name>More Coverage</name>
 
     <!-- A displayed Vendor name or Organization ID displayed on the Plugins Page. -->
     <vendor email="support@yourcompany.com" url="https://www.yourcompany.com">YourCompany</vendor>
@@ -14,8 +14,17 @@
          Simple HTML elements (text formatting, paragraphs, and lists) can be added inside of <![CDATA[ ]]> tag.
          Guidelines: https://plugins.jetbrains.com/docs/marketplace/plugin-overview-page.html#plugin-description -->
     <description><![CDATA[
-    Enter short description for your plugin here.<br>
-    <em>most HTML tags may be used</em>
+    <p><strong>More Coverage</strong> is a PyCharm plugin that helps you design and monitor test cases for <strong>graph coverage</strong> and <strong>logic coverage</strong> criteria in Python code, as defined in "Introduction to Software Testing" (2nd ed.) by Ammann &amp; Offutt.</p>
+
+    <h3>Features</h3>
+    <ul>
+      <li><strong>Graph coverage</strong>: Node, Edge, Edge-Pair, and Prime Path coverage with automatic control-flow graph extraction.</li>
+      <li><strong>Logic coverage</strong>: PC, CC, CoC, GACC, CACC, RACC, GICC, and RICC with predicate and clause extraction from <code>if</code>, <code>while</code>, and <code>for</code> conditions.</li>
+      <li><strong>Test generation</strong>: Generates <code>unittest</code>-style test files with placeholders for you to complete.</li>
+    </ul>
+
+    <h3>Usage</h3>
+    <p>Place the cursor inside a Python function and press <code>Alt+Enter</code>. Choose a "More coverage" intention (e.g. "Generate Node Coverage Tests" or "Generate Clause Coverage (CC) Tests"). The plugin creates or updates a test file next to your module.</p>
   ]]></description>
 
     <!-- Product and plugin compatibility requirements.
@@ -30,25 +39,79 @@
     <!-- Extension points defined by the plugin.
          Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
     <extensions defaultExtensionNs="com.intellij">
+        <!-- Graph Coverage Criteria -->
         <intentionAction>
             <language>Python</language>
-            <className>edu.sharif.sqrlab.more_coverage.coverages.NodeCoverage</className>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.graph.NodeCoverage</className>
             <category>SDK intentions</category>
+            <descriptionDirectory>NodeCoverage</descriptionDirectory>
         </intentionAction>
         <intentionAction>
             <language>Python</language>
-            <className>edu.sharif.sqrlab.more_coverage.coverages.EdgeCoverage</className>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.graph.EdgeCoverage</className>
             <category>SDK intentions</category>
+            <descriptionDirectory>EdgeCoverage</descriptionDirectory>
         </intentionAction>
         <intentionAction>
             <language>Python</language>
-            <className>edu.sharif.sqrlab.more_coverage.coverages.EdgePairCoverage</className>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.graph.EdgePairCoverage</className>
             <category>SDK intentions</category>
+            <descriptionDirectory>EdgePairCoverage</descriptionDirectory>
         </intentionAction>
         <intentionAction>
             <language>Python</language>
-            <className>edu.sharif.sqrlab.more_coverage.coverages.PrimePathCoverage</className>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.graph.PrimePathCoverage</className>
             <category>SDK intentions</category>
+            <descriptionDirectory>PrimePathCoverage</descriptionDirectory>
+        </intentionAction>
+        <!-- Logic Coverage Criteria -->
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.PredicateCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>PredicateCoverage</descriptionDirectory>
+        </intentionAction>
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.ClauseCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>ClauseCoverage</descriptionDirectory>
+        </intentionAction>
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.CombinatorialCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>CombinatorialCoverage</descriptionDirectory>
+        </intentionAction>
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.GeneralActiveClauseCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>GeneralActiveClauseCoverage</descriptionDirectory>
+        </intentionAction>
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.CorrelatedActiveClauseCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>CorrelatedActiveClauseCoverage</descriptionDirectory>
+        </intentionAction>
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.RestrictedActiveClauseCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>RestrictedActiveClauseCoverage</descriptionDirectory>
+        </intentionAction>
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.GeneralInactiveClauseCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>GeneralInactiveClauseCoverage</descriptionDirectory>
+        </intentionAction>
+        <intentionAction>
+            <language>Python</language>
+            <className>edu.sharif.sqrlab.more_coverage.coverages.logic.RestrictedInactiveClauseCoverage</className>
+            <category>SDK intentions</category>
+            <descriptionDirectory>RestrictedInactiveClauseCoverage</descriptionDirectory>
         </intentionAction>
     </extensions>
 </idea-plugin>
